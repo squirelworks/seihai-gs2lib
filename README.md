@@ -100,3 +100,22 @@ header.
 > **Not affiliated.** This is an independent fan project. It is not affiliated
 > with, endorsed by, or connected to GraalOnline. "Graal" is used only to
 > identify the software this library works with.
+
+## Installed-artifact acceptance
+
+After a normal Debug build, run:
+
+```sh
+python3 tools/check-installed-consumer.py --build build --config Debug
+```
+
+The check installs into a temporary prefix and copies a small consumer outside
+this source tree. It finds headers and the library only in that staged prefix,
+links a public `CString` constructor, and checks the resulting string. It reuses
+the build's compiler, generator and existing BZip2/Zlib dependencies. The build
+cache must belong to this checkout, and install include/library directories
+must remain within the temporary prefix.
+
+This is manual installed-header/library consumption, not a CMake package-config
+or exported-target interface. The ordinary Linux/Windows workflow runs it after
+existing tests; the existing release/manual macOS condition is unchanged.
