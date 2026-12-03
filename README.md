@@ -74,6 +74,12 @@ weekly `.github/workflows/fuzz.yml` job (#27).
 
 ### macOS builds
 
+The `macOS` preset targets Intel (`x86_64`), matching its `x64-osx` vcpkg
+triplet; it does not automatically select the host architecture. Command-line
+cache options override preset defaults. To target Apple Silicon, override both
+settings together with `-DCMAKE_OSX_ARCHITECTURES=arm64`
+and `-DVCPKG_TARGET_TRIPLET=arm64-osx` when configuring.
+
 macOS is built and tested on the lab's Sequoia (macOS 15) VM with the macOS
 CMake preset and the tests the Linux job runs. It does not run in CI on every
 push. A `v*` tag, or a manual run of the `seihai-tests` workflow (Actions, Run
@@ -119,3 +125,4 @@ must remain within the temporary prefix.
 This is manual installed-header/library consumption, not a CMake package-config
 or exported-target interface. The ordinary Linux/Windows workflow runs it after
 existing tests; the existing release/manual macOS condition is unchanged.
+
