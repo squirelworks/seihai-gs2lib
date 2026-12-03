@@ -1,5 +1,14 @@
 # Seihai changes to gs2lib
 
+## Unreleased
+
+- Add staged-install acceptance using an isolated external `CString` consumer.
+  The check reuses existing build dependencies and rejects a different source
+  cache or install directories outside its temporary prefix before installing.
+  Source review and offline preflight controls passed; actual hosted build,
+  install and consumer execution remain to be validated.
+
+
 Mirror of [gs2lib](https://bitbucket.org/xtjoeytx/gs2lib) (GPL-3.0, see `LICENSE.md`).
 `master` is a copy of upstream and can lag behind it. Our changes are on branch
 `seihai`, which includes upstream through `9bc1a0f` (the commit GServer-v2 beta4
