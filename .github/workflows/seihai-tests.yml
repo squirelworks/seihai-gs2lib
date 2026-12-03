@@ -38,6 +38,8 @@ jobs:
         run: cmake --build build -j
       - name: Test
         run: ctest --test-dir build --output-on-failure
+      - name: Test installed consumer driver
+        run: python3 -m unittest discover -s tools -p test_check_installed_consumer.py
       - name: Check installed consumer
         run: python3 tools/check-installed-consumer.py --build build --config Debug
 
@@ -60,6 +62,8 @@ jobs:
         run: cmake --build build -j
       - name: Test
         run: ctest --test-dir build --output-on-failure
+      - name: Test installed consumer driver
+        run: python3 -m unittest discover -s tools -p test_check_installed_consumer.py
       - name: Check installed consumer
         run: python3 tools/check-installed-consumer.py --build build --config Debug
 
@@ -76,5 +80,7 @@ jobs:
         run: cmake --build build --config Debug -j
       - name: Test
         run: ctest --test-dir build -C Debug --output-on-failure
+      - name: Test installed consumer driver
+        run: python -m unittest discover -s tools -p test_check_installed_consumer.py
       - name: Check installed consumer
         run: python tools/check-installed-consumer.py --build build --config Debug

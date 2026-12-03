@@ -1,11 +1,34 @@
 #!/usr/bin/env python3
 """Build/run an external consumer against a temporary staged installation only."""
 import argparse
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
+
+
+def cleanup_temporary(temporary):
+    delays = (0.1, 0.2, 0.4, 0.8, 1.6)
+    for attempt in range(len(delays) + 1):
+        try:
+            temporary.cleanup()
+            return
+        except PermissionError as error:
+            if getattr(error, 'winerror', None) not in (5, 32) or attempt == len(delays):
+                raise
+            time.sleep(delays[attempt])
+
+
+@contextmanager
+def staged_directory():
+    temporary = tempfile.TemporaryDirectory(prefix='gs2lib-installed-')
+    try:
+        yield temporary.name
+    finally:
+        cleanup_temporary(temporary)
 
 
 def run(args):
@@ -30,7 +53,7 @@ def main():
     home = cache.get('CMAKE_HOME_DIRECTORY')
     if not home or Path(home).resolve() != root:
         raise RuntimeError('Build cache does not belong to this source checkout')
-    with tempfile.TemporaryDirectory(prefix='gs2lib-installed-') as temporary:
+    with staged_directory() as temporary:
         work = Path(temporary)
         stage = work / 'stage'
         install_dirs = {}
