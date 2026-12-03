@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build/run an external consumer against a temporary staged installation only."""
 import argparse
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -8,7 +9,10 @@ import tempfile
 
 
 def run(args):
-    subprocess.run([str(x) for x in args], check=True)
+    # Configure-time compiler probes can also launch persistent MSBuild nodes.
+    environment = os.environ.copy()
+    environment['MSBUILDDISABLENODEREUSE'] = '1'
+    subprocess.run([str(x) for x in args], check=True, env=environment)
 
 
 def main():
@@ -58,11 +62,7 @@ def main():
         # Dependencies are already installed by the parent build. Do not start a manifest installation.
         configure.append('-DVCPKG_MANIFEST_MODE=OFF')
         run(configure)
-        build_command = ['cmake', '--build', consumer, '--config', args.config]
-        if cache['CMAKE_GENERATOR'].startswith('Visual Studio '):
-            # Reused MSBuild nodes can keep the temporary build directory locked.
-            build_command.extend(['--', '-nodeReuse:false'])
-        run(build_command)
+        run(['cmake', '--build', consumer, '--config', args.config])
         run(['ctest', '--test-dir', consumer, '-C', args.config, '--output-on-failure'])
 
 
