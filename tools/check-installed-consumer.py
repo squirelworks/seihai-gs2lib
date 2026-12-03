@@ -58,7 +58,11 @@ def main():
         # Dependencies are already installed by the parent build. Do not start a manifest installation.
         configure.append('-DVCPKG_MANIFEST_MODE=OFF')
         run(configure)
-        run(['cmake', '--build', consumer, '--config', args.config])
+        build_command = ['cmake', '--build', consumer, '--config', args.config]
+        if cache['CMAKE_GENERATOR'].startswith('Visual Studio '):
+            # Reused MSBuild nodes can keep the temporary build directory locked.
+            build_command.extend(['--', '-nodeReuse:false'])
+        run(build_command)
         run(['ctest', '--test-dir', consumer, '-C', args.config, '--output-on-failure'])
 
 
